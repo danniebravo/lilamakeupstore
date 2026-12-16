@@ -62,3 +62,90 @@ body {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* catálogo */
+/* entrada escalonada del mega-menú: --i da el retraso de 50ms por ítem */
+.mm-item {
+  opacity: 0;
+  transform: translateY(1em);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition-delay: calc(var(--i, 0) * 50ms);
+}
+#mega-catalogo:not([inert]) .mm-item {
+  opacity: 1;
+  transform: none;
+}
+
+/* botón con texto que rueda: el texto de hover sale de attr(data-text) */
+.roll {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  overflow: hidden;
+}
+.roll > span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.roll > span::after {
+  content: attr(data-text) / "";  /* el texto de hover no se lee dos veces */
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (pointer: fine) {
+  .roll:hover:not(:disabled) > span,
+  .roll:focus-visible > span {
+    transform: translateY(-100%);
+  }
+}
+
+/* tarjeta: segunda foto con zoom cruzado de 0.2s, solo con puntero fino */
+.card-img-1,
+.card-img-2 {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.card-img-2 {
+  opacity: 0;
+}
+@media (pointer: fine) {
+  .card-media:hover .card-img-1 {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  .card-media:hover .card-img-2 {
+    opacity: 1;
+  }
+}
+
+/* foco visible de marca; sobre fondos vino/malva el anillo pasa a fondo */
+:focus-visible {
+  outline: 2px solid var(--color-vino);
+  outline-offset: 2px;
+}
+.bg-vino :focus-visible,
+.bg-vino-2 :focus-visible {
+  outline-color: var(--color-fondo);
+}
+
+/* la bolsa entra desde la derecha */
+.drawer-in {
+  animation: drawer-in 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}

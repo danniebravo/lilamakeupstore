@@ -87,3 +87,55 @@ Animación de Aero: una copia de la cajita vuela por una curva Bézier cuadráti
 - `src/lib/sheet-bbox.ts`: detección de bboxes, reutilizada en el admin.
 - Test con assert de `cover()` (que sea monótona, que dé 0 en 0 y 1 en 1) y de la matemática del recorte.
 
+
+---
+# ANEXO — Valores medidos de Blendy (exactos, obligatorios)
+
+## A. Tabla de cobertura del barrido (970 ms)
+Con t de 0 a 1, c = cover(t): interpolar entre puntos vecinos con smoothstep (3k² − 2k³).
+
+| t | 0 | 0.031 | 0.134 | 0.206 | 0.278 | 0.34 | 0.412 | 0.485 | 0.546 | 0.583 | 0.62 | 0.69 | 0.79 | 0.85 | 0.93 | 1 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| c | 0 | 0.006 | 0.012 | 0.023 | 0.047 | 0.07 | 0.105 | 0.158 | 0.246 | 0.55 | 0.825 | 0.9 | 0.94 | 0.956 | 0.975 | 1 |
+
+- Hacia adelante, la slide A se recorta con `clip-path: inset(0 c*100% 0 0)` (borde derecho barre hacia la izquierda). Hacia atrás: `inset(0 0 0 c*100%)`.
+- A se desplaza en x: `-dir * c * 0.14 * anchoMarco` (sus 5 capas).
+- B entra: offset = `dir * (1 - k) * factor * anchoMarco`, con k = easeOutQuad((t − 0.5) / 0.42) acotado a 0–1; t sigue contando pasado 1 hasta que k = 1 (B aterriza ~0.9 s tras el clic).
+- Factores: word 0.40, shadow 0.30, cajita 0.15, items 0.55, corner 0.75.
+- Al terminar: B queda actual, se limpian clips y transforms, las otras ocultas. Clics durante la transición: una sola en cola.
+
+## B. Marco 1440×900 y capas
+u = min(ancho/1440, alto/900). Capas por slide, de abajo arriba: word, shadow, cajita (bottle), items (fruit), corner.
+
+**Sombras de piso** (igual en todas las slides): radial-gradient closest-side de rgba(60,40,80,0.22) a transparente, border-radius 50%, blur 4u. [cx, cy, w, h]:
+- bajo item izq: 345, 650, 170, 24
+- bajo cajita: 720, 708, 320, 30
+- bajo item der: 1318, 638, 160, 22
+- bajo item inferior der: 1045, 760, 150, 22
+
+**Cajita (item 0 de la hoja):** x 518, y 138, w 372 (alto sigue la proporción de su bbox). Nunca hace bob. (El valor definitivo se ajusta por cajita; este es el punto de partida.)
+
+**Palabra:** centrada en el marco, Fraunces 900, line-height 1, nowrap. Tamaño por defecto 445 u con letter-spacing .005em. Si el ancho de tinta a 445 supera 1330 u: letter-spacing −.035em y tamaño = el mayor con ancho de tinta 1400 u (tope 445). Ancho de tinta = canvas measureText a 100 px (actualBoundingBoxLeft + actualBoundingBoxRight). Línea de mayúsculas centrada: baseline = 403.5 + capHeight*F/2; top = baseline − ascent*F (medir capHeight y baseline de Fraunces, NO usar las constantes de Poppins 0.698/0.85).
+
+**7 piezas** (x, y, w en u; rot en grados; espejo = scaleX(−1) en el elemento externo; la rotación base va en el interno junto al bob). Ejemplo Berry — usar como plantilla de slots, con item = índice de celda de la hoja:
+| Pieza | Item | x | y | w | Rot | Espejo | Capa |
+|---|---|---|---|---|---|---|---|
+| arriba-izq | 2 | 383 | 178 | 104 | 0 | no | items |
+| arriba-der de la cajita | 3 | 960 | 232 | 118 | 0 | no | items |
+| medio-izq | 1 | 295 | 478 | 129 | −8 | no | items |
+| extremo der | 1 | 1247 | 455 | 123 | 15 | no | items |
+| abajo-der | 2 | 968 | 590 | 110 | 30 | no | items |
+| esquina inf-izq (desenfocada 9u) | 1 | −15 | 590 | 255 | 0 | no | corner |
+| esquina sup-der (desenfocada 9u) | 3 | 1282 | 40 | 200 | 0 | no | corner |
+
+Variantes por cajita (cambiar solo rot/espejo/item según los items disponibles): Kiwi usa rotaciones −150(espejo), 0, 0, −25, 10(espejo); Banana −0, −10(espejo), 15, 20, −12; Strawberry 0, 20, −10, 15, −15. Las esquinas: tamaños 190–260 u.
+
+**Bob de cada pieza (no de la cajita):** alternate infinite ease-in-out de translateY(−7u) rotate(base−3°) a translateY(+7u) rotate(base+3°); duración al azar 3.2–5.0 s, delay negativo al azar 0 a −4 s.
+
+**Recorte de hoja:** para mostrar la celda [bx,by,bw,bh] con ancho W: s = W/bw; elemento W × (bh·s); background-size (2048·s) × (2048·s); background-position (−bx·s, −by·s); no-repeat. Nunca cortar la hoja en archivos.
+
+## C. Apertura (intro)
+Capas de la primera slide entran con translateX desde +0.40/0.30/0.15/0.55/0.75 × ancho a 0, 900 ms, cubic-bezier(.22,.8,.3,1). UI: opacity 0→1 y translate 0 14px→0, 1000 ms, escalonada con retrasos 250, 330, 410, 490, 570, 650 ms. Failsafe a 3 s que termina cualquier reveal pendiente.
+
+## D. Móvil (≤820 px o vertical)
+u = min(ancho/640, (alto − 200)/620); marco desplazado 8 px abajo. Se ve la parte central (cajita, items interiores, palabra); las 2 esquinas desenfocadas quedan fuera. La palabra mide el 92% del ancho visible (ancho visible = min(1440, anchoViewport/u)·0.92) y queda DETRÁS de la cajita.

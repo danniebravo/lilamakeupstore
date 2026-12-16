@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 2048 2048">
+  <!-- PLACEHOLDER: hoja provisional. Reemplazar por la foto real de la cajita. -->
+  
+  <rect x="260" y="640" width="528" height="760" fill="#AE6175"/>
+  <rect x="220" y="520" width="608" height="150" fill="#B16277"/>
+  <rect x="484" y="520" width="80" height="880" fill="#FFD815"/>
+  <ellipse cx="470" cy="440" rx="90" ry="60" fill="#FFD815" transform="rotate(-25 470 440)"/>
+  <ellipse cx="578" cy="440" rx="90" ry="60" fill="#FFD815" transform="rotate(25 578 440)"/>
+  <path transform="translate(1536 512) scale(1)" fill="#FFD815" d="M0 -300 C24 -60 60 -24 300 0 C60 24 24 60 0 300 C-24 60 -60 24 -300 0 C-60 -24 -24 -60 0 -300Z"/>
+  <circle cx="512" cy="1536" r="260" fill="#F4ACB6"/><circle cx="440" cy="1460" r="60" fill="#FFFFFF"/>
+  <path transform="translate(1536 1536) scale(0.8)" fill="#FFD815" d="M0 -300 C24 -60 60 -24 300 0 C60 24 24 60 0 300 C-24 60 -60 24 -300 0 C-60 -24 -24 -60 0 -300Z"/>
+</svg>
