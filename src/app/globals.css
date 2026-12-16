@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --color-vino: #6c2132;
+  --color-vino-2: #572737;
+  --color-malva: #b16277;
+  --color-malva-2: #ae6175;
+  --color-empolvado: #d09296;
+  --color-rosa: #f4acb6;
+  --color-fondo: #fbdde0;
+  --color-acento: #ffd815;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-label: var(--font-jost), system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-fondo);
+  color: var(--color-vino);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-label);
+  overflow-x: clip;
+}
+
+/* subrayado que crece (patrón Atenea) */
+.link-grow {
+  background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat;
+  transition: background-size 0.2s ease-in-out;
+}
+@media (pointer: fine) {
+  .link-grow:hover {
+    background-size: 100% 1px;
+    background-position-x: 0;
+  }
+}
+
+/* atenúa los hermanos del item en hover */
+@media (pointer: fine) {
+  .nav-fade:hover > li:not(:hover) > a {
+    opacity: 0.55;
+  }
+}
+.nav-fade > li > a {
+  transition: opacity 0.2s;
+}
+
+.label {
+  font-family: var(--font-label);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
