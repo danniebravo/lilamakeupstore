@@ -15,7 +15,8 @@ export default function HomeHero({ items, whatsapp }: { items: HeroItem[]; whats
       }}
       whatsappHref={(id) => {
         const c = items.find((i) => i.id === id);
-        return `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hola, me interesa la cajita ${c?.nombre ?? id}`)}`;
+        const texto = c && c.stock <= 0 ? `Hola, avísame cuando vuelva la cajita ${c.nombre}` : `Hola, me interesa la cajita ${c?.nombre ?? id}`;
+        return `https://wa.me/${whatsapp}?text=${encodeURIComponent(texto)}`;
       }}
     />
   );

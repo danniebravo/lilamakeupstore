@@ -8,7 +8,11 @@ export default function HeroDemoPage() {
     <HeroShowcase
       items={DEMO_ITEMS}
       onAgregar={() => {}}
-      whatsappHref={(id) => `https://wa.me/573124477123?text=${encodeURIComponent(`Hola, quiero la cajita ${id}`)}`}
+      whatsappHref={(id) =>
+        `https://wa.me/573124477123?text=${encodeURIComponent(
+          `Hola, avísame cuando vuelva la cajita ${DEMO_ITEMS.find((i) => i.id === id)?.nombre ?? ""}`,
+        )}`
+      }
     />
   );
 }

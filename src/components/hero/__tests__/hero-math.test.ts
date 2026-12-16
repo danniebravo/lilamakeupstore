@@ -36,6 +36,14 @@ for (const t of Object.keys(TEMAS) as (keyof typeof TEMAS)[]) {
 }
 assert.ok(Math.abs(contraste("#000000", "#FFFFFF") - 21) < 0.01);
 
+// Textos pequeños (incluye, selector, estrella) en 4.5:1 y palabra gigante en 3:1 (decorativa).
+// Rosa y empolvado quedan con la palabra blanca por diseño: 1.84 y 2.55, marcada aria-hidden.
+assert.ok(contraste(TEMAS.blush.word, TEMAS.blush.bg) >= 3, "palabra blush bajo 3:1");
+// Número de la estrella y texto de la píldora: #6C2132 sobre el acento de cada tema.
+for (const t of Object.keys(TEMAS) as (keyof typeof TEMAS)[]) {
+  assert.ok(contraste("#6C2132", TEMAS[t].accent) >= 4.5, `estrella/píldora ${t}`);
+}
+
 // bboxes por cuadrante sobre una imagen 4x4 (cuadrantes de 2x2)
 const alfa = new Uint8Array(16);
 alfa[0] = 255; // sup-izq, (0,0)

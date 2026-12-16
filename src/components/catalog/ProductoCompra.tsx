@@ -53,7 +53,7 @@ export default function ProductoCompra({ product: p, whatsapp, url }: { product:
                   aria-pressed={pressed}
                   disabled={v.stock <= 0}
                   onClick={() => setTonoId(v.id)}
-                  className={`${base} min-h-11 rounded-full px-4 text-left`}
+                  className={`${base} min-h-11 min-w-11 rounded-full px-4 text-left`}
                 >
                   {v.nombre}
                 </button>

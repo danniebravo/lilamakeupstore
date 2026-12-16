@@ -60,6 +60,7 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
   const cola = useRef<{ t: number; dir: number } | null>(null);
   const rafId = useRef(0);
   const txtTimer = useRef(0);
+  const toastTimer = useRef(0);
   const salidas = useRef<Animation[]>([]);
   const interRef = useRef(0);
   const primera = useRef(true);
@@ -68,6 +69,7 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
 
   const [idx, setIdx] = useState(0); // diapositiva activa
   const [txt, setTxt] = useState(0); // textos y selector (cambian a mitad del barrido)
+  const [live, setLive] = useState<"off" | "polite">("off"); // anuncia solo cambios del usuario
   const [listo, setListo] = useState(false);
   const [verTodas, setVerTodas] = useState(false);
   const [movil, setMovil] = useState(false);
@@ -83,7 +85,9 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
     const root = raiz.current;
     const M = metricas.current;
     if (!root || !M) return;
-    const u = parseFloat(root.style.getPropertyValue("--u")) || 1;
+    const frame = root.querySelector<HTMLElement>(".hero-frame");
+    if (!frame) return;
+    const u = frame.getBoundingClientRect().width / MARCO.w;
     const mov = window.matchMedia(MOVIL).matches;
     const visible = Math.min(MARCO.w, root.clientWidth / u);
     const objetivo = mov ? 0.92 * visible : 1400;
@@ -197,17 +201,20 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
   }
   function usuario(dir: number) {
     interRef.current = Date.now() + PAUSA_INTERACCION_MS;
+    setLive("polite");
     paso(dir);
   }
   function manual(k: number) {
     interRef.current = Date.now() + PAUSA_INTERACCION_MS;
+    setLive("polite");
     const base = barrido.current ? (cola.current?.t ?? barrido.current.t) : idxRef.current;
     if (k !== base) irA(k, k > base ? 1 : -1);
   }
 
   function celebrar() {
     setToast(true);
-    window.setTimeout(() => setToast(false), 2200);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(false), 2200);
   }
 
   // Vuelo de una copia de la cajita hasta #bag-button; onAgregar se llama al aterrizar.
@@ -255,18 +262,12 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
     };
   }
 
-  // Escala y altura: u del anexo (escritorio: marco 1440×900 bajo el header; móvil: 640×620).
+  // Solo la altura del header: la escala u la resuelve el CSS desde el primer pintado.
   useLayoutEffect(() => {
     const root = raiz.current;
     if (!root) return;
     const medir = () => {
-      const top = root.getBoundingClientRect().top + window.scrollY;
-      const mov = window.matchMedia(MOVIL).matches;
-      const u = mov
-        ? Math.min(root.clientWidth / 640, (window.innerHeight - 200) / 620)
-        : Math.min(root.clientWidth / MARCO.w, (window.innerHeight - top) / MARCO.h);
-      root.style.setProperty("--cab", `${top}px`);
-      root.style.setProperty("--u", `${u}px`);
+      root.style.setProperty("--cab", `${root.getBoundingClientRect().top + window.scrollY}px`);
       ajustar();
     };
     medir();
@@ -394,30 +395,36 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
     });
   }, [listo]);
 
-  // Paralaje con el mouse (anexo / sección 7): solo con puntero fino y sin movimiento reducido.
+  // Paralaje con el mouse (sección 7): solo con puntero fino y sin movimiento reducido.
   useEffect(() => {
     if (!listo || reducido() || !window.matchMedia("(pointer: fine)").matches) return;
     const root = raiz.current;
     if (!root) return;
     let tx = 0, ty = 0, mx = 0, my = 0;
-    let id = 0;
-    const onMove = (e: globalThis.PointerEvent) => {
-      const r = root.getBoundingClientRect();
-      tx = ((e.clientX - r.left) / r.width) * 2 - 1;
-      ty = ((e.clientY - r.top) / r.height) * 2 - 1;
-    };
+    let corriendo = false;
+    let rafParal = 0;
+    // El bucle se detiene al llegar al reposo y vuelve con el siguiente pointermove.
     const frame = () => {
       mx += (tx - mx) * 0.07;
       my += (ty - my) * 0.07;
       root.style.setProperty("--mx", mx.toFixed(4));
       root.style.setProperty("--my", my.toFixed(4));
-      id = requestAnimationFrame(frame);
+      if (Math.abs(tx - mx) < 0.001 && Math.abs(ty - my) < 0.001) corriendo = false;
+      else rafParal = requestAnimationFrame(frame);
+    };
+    const onMove = (e: globalThis.PointerEvent) => {
+      const r = root.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      ty = ((e.clientY - r.top) / r.height) * 2 - 1;
+      if (!corriendo) {
+        corriendo = true;
+        rafParal = requestAnimationFrame(frame);
+      }
     };
     root.addEventListener("pointermove", onMove);
-    id = requestAnimationFrame(frame);
     return () => {
       root.removeEventListener("pointermove", onMove);
-      cancelAnimationFrame(id);
+      cancelAnimationFrame(rafParal);
     };
   }, [listo]);
 
@@ -442,7 +449,7 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
   }, [txt]);
 
   // Pill "Elegir": se desliza hasta la miniatura activa en 750 ms.
-  const visibles = movil ? 4 : 5;
+  const visibles = movil ? 3 : 5;
   const ini = clamp(txt - Math.floor(visibles / 2), 0, Math.max(0, n - visibles));
   useLayoutEffect(() => {
     const pil = pildora.current;
@@ -460,16 +467,28 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
     pildoraX.current = x;
   }, [txt, ini, movil]);
 
-  // Autoplay cada 5 s; se pausa con hover, foco, pestaña oculta, interacción o botón.
+  // Autoplay cada 5 s; se pausa con hover de ratón, foco por teclado, pestaña oculta, interacción o botón.
   const reproduciendo = listo && n > 1 && !redu && !pausa && !hover && !foco && !oculta;
   useEffect(() => {
     if (!reproduciendo) return;
     const id = window.setInterval(() => {
-      if (Date.now() >= interRef.current) paso(1);
+      if (Date.now() < interRef.current) return;
+      setLive("off");
+      paso(1);
     }, AUTOPLAY_MS);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reproduciendo]);
+
+  // Al desmontar: nada de timers ni frames pendientes.
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(rafId.current);
+      clearTimeout(txtTimer.current);
+      clearTimeout(toastTimer.current);
+    },
+    [],
+  );
 
   if (n === 0) return null;
   const it = items[txt];
@@ -502,9 +521,15 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
         if (e.key === "ArrowRight") usuario(1);
         if (e.key === "ArrowLeft") usuario(-1);
       }}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onFocus={() => setFoco(true)}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setHover(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setHover(false);
+      }}
+      onFocus={(e) => {
+        if (e.target.matches(":focus-visible")) setFoco(true);
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setFoco(false);
       }}
@@ -540,7 +565,7 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
                 aria-roledescription="diapositiva"
                 aria-label={`${i + 1} de ${n}: ${s.nombre}`}
               >
-                <div className="hero-layer hero-palabra" data-f={CAPA.palabra.f} style={capaStyle(CAPA.palabra)}>
+                <div className="hero-layer hero-palabra" data-f={CAPA.palabra.f} style={capaStyle(CAPA.palabra)} aria-hidden="true">
                   <p className="hero-word">
                     {[...s.palabra].map((c, k) => (
                       <span key={k} className="hero-ch">
@@ -580,9 +605,6 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
             );
           })}
         </div>
-      </div>
-
-      <div className="hero-ui">
         {it.stock === 0 ? (
           <p className="hero-urg" data-ui data-txt>
             Agotada
@@ -592,9 +614,11 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
             Quedan {it.stock}
           </p>
         ) : null}
+      </div>
 
-        <aside className="hero-panel" data-ui data-txt>
-          <div className="hero-panel-head">
+      <div className="hero-ui">
+        <div className="hero-franja">
+          <aside className="hero-panel" data-ui data-txt>
             <span className="hero-estrella" aria-hidden="true">
               <svg viewBox="0 0 100 100">
                 <path d={ESTRELLA} />
@@ -602,10 +626,82 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
               <b>{String(txt + 1).padStart(2, "0")}</b>
             </span>
             <div>
-              <h3 className="hero-panel-nombre">{it.nombre}</h3>
+              <h1 className="hero-panel-nombre">{it.nombre}</h1>
               <p className="hero-edicion">Edición navidad · {it.incluye.length} productos</p>
             </div>
+          </aside>
+
+          <div className="hero-compra" data-ui data-txt>
+            <p className="hero-precio">{formatoCOP.format(it.precio)}</p>
+            {it.stock === 0 ? (
+              <a className="hero-cta" href={whatsappHref(it.id)} target="_blank" rel="noopener noreferrer">
+                Avísame por WhatsApp
+              </a>
+            ) : (
+              <button type="button" className="hero-cta" onClick={() => agregar(it)}>
+                <span className="hero-cta-roll">
+                  <span className="hero-cta-tira">
+                    <span>Agregar a la bolsa</span>
+                    <span aria-hidden="true">Agregar a la bolsa</span>
+                  </span>
+                </span>
+              </button>
+            )}
+            <a className="hero-ver link-grow" href={`/cajitas#${it.id}`}>
+              Ver cajita
+            </a>
           </div>
+
+          <div className="hero-selector" data-ui>
+            <button type="button" className="hero-flecha" aria-label="Cajita anterior" onClick={() => usuario(-1)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            </button>
+            <div className="hero-riel" ref={riel}>
+              <span className="hero-pildora" ref={pildora} aria-hidden="true">
+                Elegir
+              </span>
+              {ventana.map((k) => (
+                <button
+                  key={items[k].id}
+                  type="button"
+                  className="hero-miniatura"
+                  aria-label={`Ver ${items[k].nombre}`}
+                  aria-current={k === txt ? "true" : undefined}
+                  onClick={() => manual(k)}
+                >
+                  <div style={{ "--u": "1px" } as CSSProperties}>
+                    <div className="hero-crop" style={crop(url(items[k].hojaUrl), items[k].bboxes[0], movil ? 28 : 36)} />
+                  </div>
+                </button>
+              ))}
+            </div>
+            <button type="button" className="hero-flecha" aria-label="Cajita siguiente" onClick={() => usuario(1)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            </button>
+            {!redu && (
+              <button
+                type="button"
+                className="hero-pausa"
+                aria-label={pausa ? "Reanudar carrusel" : "Pausar carrusel"}
+                onClick={() => setPausa((p) => !p)}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+                  {pausa ? (
+                    <path d="M7 5l12 7-12 7z" fill="currentColor" />
+                  ) : (
+                    <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" />
+                  )}
+                </svg>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="hero-incluye-bloque" data-ui data-txt>
           <p className="hero-label">Incluye</p>
           <ul className="hero-incluye">
             {it.incluye.map((x) => (
@@ -620,78 +716,11 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
               </li>
             ))}
           </ul>
-        </aside>
+        </div>
 
         <p className="hero-desc" data-ui data-txt>
           {it.descripcion}
         </p>
-
-        <div className="hero-compra" data-ui data-txt>
-          <p className="hero-precio">{formatoCOP.format(it.precio)}</p>
-          {it.stock === 0 ? (
-            <a className="hero-cta" href={whatsappHref(it.id)} target="_blank" rel="noopener noreferrer">
-              Avísame por WhatsApp
-            </a>
-          ) : (
-            <button type="button" className="hero-cta" onClick={() => agregar(it)}>
-              <span className="hero-cta-roll">
-                <span className="hero-cta-tira">
-                  <span>Agregar a la bolsa</span>
-                  <span aria-hidden="true">Agregar a la bolsa</span>
-                </span>
-              </span>
-            </button>
-          )}
-          <a className="hero-ver link-grow" href={`/cajitas/${it.id}`}>
-            Ver cajita
-          </a>
-        </div>
-
-        <div className="hero-selector" data-ui>
-          <button type="button" className="hero-flecha" aria-label="Cajita anterior" onClick={() => usuario(-1)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2" />
-            </svg>
-          </button>
-          <div className="hero-riel" ref={riel}>
-            <span className="hero-pildora" ref={pildora} aria-hidden="true">
-              Elegir
-            </span>
-            {ventana.map((k) => (
-              <button
-                key={items[k].id}
-                type="button"
-                className="hero-miniatura"
-                aria-label={`Ver ${items[k].nombre}`}
-                aria-current={k === txt ? "true" : undefined}
-                onClick={() => manual(k)}
-              >
-                <div style={{ "--u": "1px" } as CSSProperties}>
-                  <div className="hero-crop" style={crop(url(items[k].hojaUrl), items[k].bboxes[0], 40)} />
-                </div>
-              </button>
-            ))}
-          </div>
-          <button type="button" className="hero-flecha" aria-label="Cajita siguiente" onClick={() => usuario(1)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="hero-pausa"
-            aria-label={pausa ? "Reanudar carrusel" : "Pausar carrusel"}
-            onClick={() => setPausa((p) => !p)}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-              {pausa ? (
-                <path d="M7 5l12 7-12 7z" fill="currentColor" />
-              ) : (
-                <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" />
-              )}
-            </svg>
-          </button>
-        </div>
       </div>
 
       {toast && (
@@ -699,7 +728,7 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
           Cajita agregada
         </p>
       )}
-      <p className="sr-only" aria-live="polite">
+      <p className="sr-only" aria-live={live}>
         {fraseAviso}
       </p>
     </section>

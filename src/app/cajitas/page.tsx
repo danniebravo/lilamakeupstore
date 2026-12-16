@@ -26,7 +26,7 @@ export default async function CajitasPage() {
       ) : (
         <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((c) => (
-            <li key={c.id} className="border border-vino/40 p-6">
+            <li key={c.id} id={c.id} className="scroll-mt-32 border border-vino/40 p-6">
               <p className="label text-[0.625rem] text-vino-2">{c.subtitulo}</p>
               <h2 className="mt-2 font-display text-3xl">{c.nombre}</h2>
               {c.descripcion && <p className="mt-3 text-sm">{c.descripcion}</p>}

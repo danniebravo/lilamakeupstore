@@ -21,7 +21,7 @@ export const TEMAS: Record<Tema, Record<"bg" | "bgDeep" | "word" | "ink" | "acce
   malva: { bg: "#A24F66", bgDeep: "#6C2132", word: "#FBDDE0", ink: "#FFFFFF", accent: "#FFD815", sh: "#3A0E18" },
   empolvado: { bg: "#D09296", bgDeep: "#AE6175", word: "#FFFFFF", ink: "#572737", accent: "#FFD815", sh: "#572737" },
   vino: { bg: "#6C2132", bgDeep: "#3A0E18", word: "#F4ACB6", ink: "#FBDDE0", accent: "#FFD815", sh: "#1A0509" },
-  blush: { bg: "#FBDDE0", bgDeep: "#F4ACB6", word: "#F4ACB6", ink: "#6C2132", accent: "#B16277", sh: "#6C2132" },
+  blush: { bg: "#FBDDE0", bgDeep: "#F4ACB6", word: "#B16277", ink: "#6C2132", accent: "#FFD815", sh: "#6C2132" },
 };
 
 export const MARCO = { w: 1440, h: 900 };
