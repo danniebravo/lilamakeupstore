@@ -493,7 +493,7 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
   if (n === 0) return null;
   const it = items[txt];
   const ventana = Array.from({ length: Math.min(visibles, n) }, (_, j) => ini + j);
-  const fraseAviso = `${it.nombre}, ${formatoCOP.format(it.precio)}`;
+  const fraseAviso = it.precio == null ? it.nombre : `${it.nombre}, ${formatoCOP.format(it.precio)}`;
 
   function pieza(p: Pieza, k: number, hoja: string, bboxes: HeroItem["bboxes"]) {
     return (
@@ -632,10 +632,10 @@ export function HeroShowcase({ items, onAgregar, whatsappHref }: Props) {
           </aside>
 
           <div className="hero-compra" data-ui data-txt>
-            <p className="hero-precio">{formatoCOP.format(it.precio)}</p>
-            {it.stock === 0 ? (
+            <p className="hero-precio">{it.precio == null ? "Precio por WhatsApp" : formatoCOP.format(it.precio)}</p>
+            {it.stock === 0 || it.precio == null ? (
               <a className="hero-cta" href={whatsappHref(it.id)} target="_blank" rel="noopener noreferrer">
-                Avísame por WhatsApp
+                {it.stock === 0 ? "Avísame por WhatsApp" : "Pregunta por WhatsApp"}
               </a>
             ) : (
               <button type="button" className="hero-cta" onClick={() => agregar(it)}>

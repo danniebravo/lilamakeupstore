@@ -7,7 +7,7 @@ export default async function Home() {
   const [showcase, settings] = await Promise.all([getShowcase(), getSettings()]);
 
   const real: HeroItem[] = showcase.flatMap((s) =>
-    s.hoja_url && s.bboxes?.length === 4 && s.precio != null
+    s.hoja_url && s.bboxes?.length === 4
       ? [{
           id: s.id,
           nombre: s.nombre,

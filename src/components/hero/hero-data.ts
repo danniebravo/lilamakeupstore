@@ -6,7 +6,7 @@ export type HeroItem = {
   nombre: string;
   palabra: string;
   subtitulo: string;
-  precio: number;
+  precio: number | null; // null: la cajita no tiene precio publicado y se consulta por WhatsApp
   stock: number;
   descripcion: string;
   tema: Tema;
