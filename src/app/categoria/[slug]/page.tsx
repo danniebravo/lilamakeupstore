@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import CatalogGrid from "@/components/catalog/CatalogGrid";
 import { getCategories, getProducts, getSettings } from "@/lib/data";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const slug = (await params).slug;
+  const cat = (await getCategories().catch(() => [])).find((c) => c.slug === slug);
+  return cat ? { title: cat.nombre, description: `${cat.nombre}: maquillaje de marcas en LILA Makeup Store. Pide por WhatsApp.` } : {};
+}
 
 export default async function CategoriaPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { getSettings, getShowcase } from "@/lib/data";
 import { cop } from "@/lib/types";
 import { waLink } from "@/lib/whatsapp";
+
+export const metadata: Metadata = {
+  title: "Cajitas de navidad",
+  description: "Cajitas navideñas de maquillaje armadas por LILA Makeup Store. Pídelas por WhatsApp.",
+};
 
 export default async function CajitasPage() {
   const [items, settings] = await Promise.all([getShowcase(), getSettings()]);

@@ -90,6 +90,11 @@ create policy "admin variantes"  on variants   for all to authenticated using (t
 create policy "admin showcase"   on showcase   for all to authenticated using (true) with check (true);
 create policy "admin settings"   on settings   for update to authenticated using (true) with check (true);
 
+-- Permisos de tabla: Supabase ya no los da por defecto; RLS (arriba) decide qué filas ven y tocan.
+grant select on categories, products, variants, showcase, settings to anon;
+grant select, insert, update, delete on categories, products, variants, showcase to authenticated;
+grant select, update on settings to authenticated;
+
 -- Storage: bucket público de lectura, escritura solo autenticados
 insert into storage.buckets (id, name, public) values ('fotos', 'fotos', true);
 create policy "fotos lectura" on storage.objects for select using (bucket_id = 'fotos');

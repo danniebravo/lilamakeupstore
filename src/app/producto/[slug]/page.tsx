@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,6 +8,17 @@ import ProductoCompra from "@/components/catalog/ProductoCompra";
 import ProductoGaleria from "@/components/catalog/ProductoGaleria";
 import { getCategories, getProductBySlug, getProducts, getSettings } from "@/lib/data";
 import { cop } from "@/lib/types";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const p = await getProductBySlug((await params).slug).catch(() => null);
+  if (!p) return {};
+  const descripcion = p.pitch ?? `${p.nombre} de ${p.marca} por ${cop(p.precio)}. Pídelo por WhatsApp.`;
+  return {
+    title: p.nombre,
+    description: descripcion,
+    openGraph: { title: p.nombre, description: descripcion, ...(p.imagenes[0] && { images: [p.imagenes[0]] }) },
+  };
+}
 
 export default async function ProductoPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

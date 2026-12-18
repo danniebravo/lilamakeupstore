@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { getSettings } from "@/lib/data";
 import { waLink } from "@/lib/whatsapp";
+
+export const metadata: Metadata = {
+  title: "Nosotros",
+  description: "LILA Makeup Store, maquillaje de marcas y cajitas de temporada desde Túquerres, Nariño.",
+};
 
 const POR_COMPLETAR = "[por completar con la emprendedora]";
 
@@ -61,6 +67,23 @@ export default async function NosotrosPage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="border-t border-vino/15 py-16 md:py-20">
+        <p className="label text-vino-2">Preguntas frecuentes</p>
+        <dl className="mt-6 grid gap-x-12 gap-y-8 md:grid-cols-2">
+          {[
+            ["¿Cómo pago?", "Por Nequi al 312 4477123 o en efectivo. Te confirmamos el total por WhatsApp antes de pagar."],
+            ["¿Cómo hago el pedido?", "Agrega los productos a la bolsa y envía el pedido por WhatsApp; no necesitas crear cuenta."],
+            ["¿Hacen envíos?", settings?.entregas ?? POR_COMPLETAR],
+            ["¿Cuál es el horario de atención?", settings?.horario ?? POR_COMPLETAR],
+          ].map(([pregunta, respuesta]) => (
+            <div key={pregunta}>
+              <dt className="font-display text-2xl">{pregunta}</dt>
+              <dd className="mt-2 text-sm">{respuesta}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section className="border-t border-vino/15 py-16 text-center md:py-20">

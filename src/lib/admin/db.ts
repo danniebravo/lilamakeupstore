@@ -1,4 +1,5 @@
 import { getSupabase } from "@/lib/supabase/client";
+import { DESCRIPCIONES } from "@/data/descripciones";
 import { SEED_CATEGORIES, SEED_PRODUCTS, slugify } from "@/data/seed";
 import type { Category, Product, Settings, Showcase } from "@/lib/types";
 
@@ -196,12 +197,13 @@ export async function importarCatalogo() {
         nombre: p.nombre,
         marca: p.marca,
         slug: slugDe(p),
+        ...DESCRIPCIONES[slugDe(p)],
         category_id: idCategoria[p.cat] ?? null,
         precio: p.precio,
         disponible: true,
         stock: 10,
         publicado: true,
-        imagenes: [],
+        imagenes: p.fotos ?? [],
       })),
     )
     .select("id,slug");

@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
+import { DESCRIPCIONES } from "@/data/descripciones";
 import { SEED_CATEGORIES, SEED_PRODUCTS, slugify } from "@/data/seed";
 import type { Category, Product, Settings, Showcase } from "./types";
 
@@ -18,12 +19,12 @@ const seedProducts = (): Product[] =>
     nombre: p.nombre,
     marca: p.marca,
     category_id: p.cat,
-    pitch: null,
-    descripcion: null,
-    modo_uso: null,
+    pitch: DESCRIPCIONES[slugify(`${p.marca}-${p.nombre}`)]?.pitch ?? null,
+    descripcion: DESCRIPCIONES[slugify(`${p.marca}-${p.nombre}`)]?.descripcion ?? null,
+    modo_uso: DESCRIPCIONES[slugify(`${p.marca}-${p.nombre}`)]?.modo_uso ?? null,
     precio: p.precio,
     precio_antes: null,
-    imagenes: [],
+    imagenes: p.fotos ?? [],
     disponible: true,
     stock: 10, // shortcut: stock real lo define la clienta en el admin
     destacado: false,

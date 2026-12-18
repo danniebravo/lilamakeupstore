@@ -6,15 +6,26 @@ import CartDrawer from "@/components/cart/CartDrawer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import WhatsAppFab from "@/components/nav/WhatsAppFab";
 import { getBest, getCategories, getSettings } from "@/lib/data";
+import { SITE_URL } from "@/lib/site";
 import { WA_NUMERO_DEFAULT } from "@/lib/whatsapp";
 import "./globals.css";
 
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["SOFT", "WONK"] });
 const jost = Jost({ subsets: ["latin"], variable: "--font-jost" });
 
+const DESCRIPCION = "Maquillaje, cajitas de navidad y favoritos del momento. Pide por WhatsApp.";
+
 export const metadata: Metadata = {
-  title: "LILA Makeup Store",
-  description: "Maquillaje, cajitas de navidad y favoritos del momento. Pide por WhatsApp.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "LILA Makeup Store", template: "%s | LILA Makeup Store" },
+  description: DESCRIPCION,
+  openGraph: {
+    type: "website",
+    locale: "es_CO",
+    siteName: "LILA Makeup Store",
+    description: DESCRIPCION,
+    images: [{ url: "/brand/logo-circulo.png", width: 1254, height: 1254 }],
+  },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
