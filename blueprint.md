@@ -23,9 +23,10 @@ Next 15 + TS 5 (¡NO TypeScript 7: rompe Next 15!) + Tailwind v4 + Supabase + mo
 - [x] SEO: metadatos por página, OG, sitemap, robots. FAQ en /nosotros (envíos y horario salen de Ajustes). Cron diario `/api/ping` (vercel.json) para que Supabase no se pause.
 - [x] Hojas de Flow descargadas en `material-ig/flow/` (JPEG con extensión .png, 2048px).
 - [ ] Usuario admin en Supabase (lo crea la usuaria en el panel: dannie.sft@gmail.com, Auto confirm) y APAGAR "Allow new users to sign up" (si no, cualquiera se registra y edita el catálogo: las policies dan todo a `authenticated`). Luego probar admin e "Importar catálogo" de punta a punta.
-- [ ] Hojas: dulce-encanto (etiqueta del spray deforme), esplendor (sin caja, texto "EARTHMY CYES", fondo gris). Quitar fondo: Affinity MCP da "Session not initialized"; alternativas: Higgsfield remove_background (créditos, pedir OK) o rembg (dependencia nueva, pedir OK).
+- [x] Fondos quitados con rembg (modelo isnet-general-use, venv fuera del repo en el scratchpad) -> `material-ig/flow/transparente/<hoja>.png` + previas sobre vino. Revisadas: llaveritos, brillo-navidad, esplendor (limpias). dulce-encanto sin revisar.
+- [ ] Hojas con defectos: dulce-encanto (etiqueta del spray deforme), esplendor (sin caja, texto "EARTHMY CYES"). Affinity MCP sigue dando "Session not initialized".
 - [ ] Hero con arte real (necesita fondos quitados), revisar 844x390 y tercera auditoría; Lighthouse con chrome-devtools (sin instalar).
-- [ ] GitHub (https://github.com/danniebravo/lilamakeupstore.git, sin remoto aún) y Vercel (token dado por la usuaria en el chat: no guardarlo en archivos; pedirle revocarlo al terminar). Configurar en Vercel las 2 env de Supabase.
+- [x] GitHub: https://github.com/danniebravo/lilamakeupstore (público, rama main). Vercel: proyecto `lila-makeup-store` (cuenta danniesft-7338), envs de Supabase cargadas, desplegado en PRODUCCIÓN con CLI (https://lila-makeup-store.vercel.app). Sin integración git->Vercel todavía. El token de Vercel se pegó en el chat: pedirle revocarlo; no guardarlo en archivos.
 - [ ] Pendientes de la clienta: correo de la dueña, precios y contenido de cajitas, zonas/costos de entrega, horarios, historia, 5 productos sin foto, 6 fotos dudosas y 4 productos propuestos (docs/datos-clienta.md), marca del rubor en barra.
 
 ## Datos de IG (material-ig/, ignorado por git; info.md con [LITERAL]/[INFERIDO])
